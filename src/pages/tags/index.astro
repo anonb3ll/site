@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTags, tagUrl } from '../../lib/posts';
+
+const tags = await getTags();
+---
+
+<BaseLayout title="Tags" description="Every tag used on the blog.">
+  <header class="page-header">
+    <h1>Tags</h1>
+    <p class="lede">Every topic on the blog.</p>
+  </header>
+  {
+    tags.length === 0 ? (
+      <p>No tags yet.</p>
+    ) : (
+      <ul class="tag-list">
+        {tags.map((tag) => (
+          <li>
+            <a class="tag" href={tagUrl(tag.name)}>
+              {tag.name} <span aria-label={`${tag.count} posts`}>({tag.count})</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,122 @@
+---
+import { render } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, type Post, tagUrl } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, tags } = post.data;
+const { Content } = await render(post);
+const words = post.body?.split(/\s+/).filter(Boolean).length ?? 0;
+const minutes = words > 0 ? Math.max(1, Math.round(words / 230)) : undefined;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+  tags={tags}
+>
+  <article class="post">
+    <header class="post-header">
+      <p class="meta">
+        <FormattedDate date={pubDate} />
+        {
+          updatedDate && (
+            <>
+              {' · updated '}
+              <FormattedDate date={updatedDate} />
+            </>
+          )
+        }
+        {minutes && ` · ${minutes} min read`}
+        {post.data.draft && <span class="draft"> · draft</span>}
+      </p>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+    </header>
+
+    <div class="prose body">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      {
+        tags.length > 0 && (
+          <ul class="tag-list" aria-label="Tags">
+            {tags.map((tag) => (
+              <li>
+                <a class="tag" href={tagUrl(tag)}>
+                  {tag}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <p><a href="/blog/">← All posts</a></p>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-header {
+    max-width: var(--measure);
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .post-header .meta {
+    margin: 0 0 0.9rem;
+  }
+
+  .post-header h1 {
+    margin-bottom: 0.75rem;
+  }
+
+  .post-header .lede {
+    margin: 0;
+  }
+
+  .draft {
+    color: var(--accent);
+  }
+
+  .body :global(h2) {
+    margin-top: 2.4em;
+  }
+
+  .body :global(img) {
+    border-radius: var(--radius);
+  }
+
+  .post-footer {
+    max-width: var(--measure);
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+  }
+
+  .post-footer p {
+    margin: 0;
+  }
+</style>

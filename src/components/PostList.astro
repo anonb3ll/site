@@ -1,0 +1,92 @@
+---
+import { type Post, postUrl } from '../lib/posts';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+  posts: Post[];
+  /** Show each post's description under its title. */
+  descriptions?: boolean;
+}
+
+const { posts, descriptions = false } = Astro.props;
+---
+
+{
+  posts.length === 0 ? (
+    <p class="empty">No posts yet.</p>
+  ) : (
+    <ol class="post-list">
+      {posts.map((post) => (
+        <li>
+          <FormattedDate date={post.data.pubDate} class="date" />
+          <div>
+            <a href={postUrl(post)} class="title">
+              {post.data.title}
+            </a>
+            {post.data.draft && <span class="draft">draft</span>}
+            {descriptions && <p class="description">{post.data.description}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+<style>
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.15rem 1.25rem;
+    align-items: baseline;
+    padding: 0.7rem 0;
+  }
+
+  li + li {
+    border-top: 1px dashed var(--rule);
+  }
+
+  .title {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .title:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .description {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.95em;
+  }
+
+  .draft {
+    margin-left: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .empty {
+    color: var(--muted);
+  }
+
+  @media (max-width: 34rem) {
+    li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
