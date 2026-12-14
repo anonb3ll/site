@@ -109,8 +109,8 @@ the site at the next build.
 - `@astrojs/sitemap` writes `sitemap-index.xml`; `/robots.txt` points to it.
 - Every page has a canonical URL, a description and Open Graph tags.
 
-These all use `SITE.url` from `src/config.ts`, which is still the placeholder
-`https://example.com`. Set it to the real domain before the first deploy.
+These all use `SITE.url` from `src/config.ts` (`https://anonb3ll.dev`). Every
+page also carries a 1200x630 social card, `public/og.png`.
 
 ## Continuous integration
 
@@ -119,14 +119,20 @@ These all use `SITE.url` from `src/config.ts`, which is still the placeholder
 
 ## Deploy
 
-The target is **Vercel**, as a static site. The domain is not decided yet.
+The site is static and deploys to **Firebase Hosting**: project
+`anonb3ll-site-92198`, hosting site `anonb3ll` (`.firebaserc`, `firebase.json`).
+The domain is `anonb3ll.dev`.
 
-- Framework preset: Astro. Build command `pnpm build`, output directory
-  `dist`. No adapter is needed for static output.
-- Optionally add `GITHUB_TOKEN` as a build environment variable to avoid the
-  unauthenticated rate limit.
-- Once the domain is chosen, set `SITE.url` in `src/config.ts` and attach the
-  domain in Vercel.
-- New GitHub releases only appear after a rebuild. A Vercel deploy hook
-  triggered from each project's release workflow, or a scheduled rebuild,
-  keeps `/releases` current.
+```sh
+firebase login            # once per machine
+pnpm deploy:firebase      # astro build, then firebase deploy --only hosting
+```
+
+- `firebase.json` serves `dist/` with `cleanUrls` and `trailingSlash`, which
+  match Astro's `/page/index.html` output, and caches `/_astro/*` as immutable.
+- Optionally export `GITHUB_TOKEN` before building to avoid the
+  unauthenticated GitHub rate limit.
+- New GitHub releases only appear after a rebuild. Redeploy after a release,
+  or schedule a rebuild, to keep `/releases` current.
+- Before the first public deploy, attach `anonb3ll.dev` to the `anonb3ll`
+  site in the Firebase console and add the DNS records it shows.

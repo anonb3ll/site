@@ -1,5 +1,4 @@
 ---
-# TODO(owner): example post. Edit it, or delete it once you have published your own.
 title: 'Hello, world'
 description: 'Why this site exists, and what it means to build software in public with AI agents.'
 pubDate: 2026-12-14

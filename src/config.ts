@@ -21,11 +21,9 @@ export const SITE = {
   /** Shown in the header, the <title> suffix and the RSS feed. */
   title: 'anonb3ll',
   handle: 'anonb3ll',
-  // TODO(owner): write the real one-sentence site description.
   description: 'Notes on building software in public, and release notes for the tools I make.',
-  // TODO(owner): replace with the real domain once it is decided. Used for
-  // canonical URLs, the sitemap, robots.txt and absolute links in the feed.
-  url: 'https://example.com',
+  // Canonical URLs, the sitemap, robots.txt and absolute links in the feed.
+  url: 'https://anonb3ll.dev',
   locale: 'en',
   /** Number of posts listed on the home page. */
   homePostCount: 5,
@@ -35,8 +33,7 @@ export const SITE = {
 
 export const SOCIAL_LINKS: SocialLink[] = [{ label: 'GitHub', href: 'https://github.com/anonb3ll' }];
 
-// TODO(owner): confirm each one-line description (copied from the GitHub repo
-// descriptions on 2026-12-14) and the order the projects should appear in.
+// One-line descriptions follow each repository's GitHub description.
 export const PROJECTS: Project[] = [
   {
     name: 'omaCortex',
