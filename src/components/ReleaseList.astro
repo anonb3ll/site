@@ -1,0 +1,213 @@
+---
+import { render } from 'astro:content';
+import { displayVersion, type Release, releaseUrl } from '../lib/releases';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+  releases: Release[];
+  /** Full entries with rendered notes (the /releases page) or a compact list (home). */
+  variant?: 'full' | 'compact';
+}
+
+const { releases, variant = 'compact' } = Astro.props;
+
+const bodies =
+  variant === 'full'
+    ? await Promise.all(releases.map(async (r) => (r.entry ? (await render(r.entry)).Content : undefined)))
+    : [];
+---
+
+{releases.length === 0 && <p class="empty">No releases yet.</p>}
+
+{
+  variant === 'compact' && releases.length > 0 && (
+    <ul class="compact">
+      {releases.map((r) => (
+        <li>
+          <FormattedDate date={r.date} class="date" />
+          <div>
+            <a href={releaseUrl(r)} class="name">
+              <span class="project">{r.project}</span> <span class="version">{displayVersion(r.version)}</span>
+            </a>
+            <p class="summary">{r.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+{
+  variant === 'full' &&
+    releases.map((r, i) => {
+      const Body = bodies[i];
+      return (
+        <article id={r.id} class="release">
+          <header>
+            <h2>
+              <span class="project">{r.project}</span> <span class="version">{displayVersion(r.version)}</span>
+              {r.prerelease && <span class="badge">pre-release</span>}
+            </h2>
+            <FormattedDate date={r.date} class="date" />
+          </header>
+          <p class="summary">{r.summary}</p>
+          {Body && (
+            <div class="notes">
+              <Body />
+            </div>
+          )}
+          <p class="links">
+            {r.url && (
+              <a href={r.url} rel="noopener">
+                {r.source === 'github' || r.url.includes('github.com') ? 'Release on GitHub' : 'Release page'}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            )}
+            <a href={`#${r.id}`} class="permalink" aria-label={`Link to ${r.project} ${displayVersion(r.version)}`}>
+              #
+            </a>
+          </p>
+        </article>
+      );
+    })
+}
+
+<style>
+  .empty {
+    color: var(--muted);
+  }
+
+  .project {
+    font-family: var(--font-ui);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .version {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    font-weight: 500;
+    padding: 0.1em 0.45em;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .summary {
+    color: var(--muted);
+  }
+
+  /* Compact list (home page) */
+  .compact {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .compact li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.15rem 1.25rem;
+    align-items: baseline;
+    padding: 0.7rem 0;
+  }
+
+  .compact li + li {
+    border-top: 1px dashed var(--rule);
+  }
+
+  .compact .name {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .compact .name:hover .project {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .compact .summary {
+    margin: 0.2rem 0 0;
+    font-size: 0.92em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Full entries (/releases) */
+  .release {
+    padding: 2rem 0;
+    border-top: 1px solid var(--rule);
+    scroll-margin-top: 1.5rem;
+  }
+
+  .release:target {
+    background: linear-gradient(to right, var(--accent-soft), transparent 70%);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+
+  .release header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .release h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .badge {
+    margin-left: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    color: var(--accent);
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    padding: 0.15rem 0.45rem;
+  }
+
+  .release .summary {
+    font-size: 1.02em;
+    margin-bottom: 0.9rem;
+  }
+
+  .notes {
+    max-width: var(--measure);
+  }
+
+  .notes :global(h2),
+  .notes :global(h3) {
+    font-size: 1rem;
+    margin: 1.5em 0 0.5em;
+  }
+
+  .links {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+  }
+
+  .permalink {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  @media (max-width: 34rem) {
+    .compact li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

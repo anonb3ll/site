@@ -1,0 +1,18 @@
+---
+import ReleaseList from '../components/ReleaseList.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getReleases } from '../lib/releases';
+
+const releases = await getReleases();
+---
+
+<BaseLayout title="Releases" description="Release notes for the software I maintain.">
+  <header class="page-header">
+    <h1>Releases</h1>
+    <p class="lede">
+      Release notes for the projects I maintain, newest first. Hand-written notes are merged with releases published on
+      GitHub. <a href="/rss.xml">Follow via RSS</a>.
+    </p>
+  </header>
+  <ReleaseList releases={releases} variant="full" />
+</BaseLayout>
