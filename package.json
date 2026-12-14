@@ -13,7 +13,8 @@
     "check": "astro check",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy:firebase": "astro build && firebase deploy --only hosting"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
