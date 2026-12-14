@@ -1,0 +1,63 @@
+---
+import PostList from '../components/PostList.astro';
+import ProjectCards from '../components/ProjectCards.astro';
+import ReleaseList from '../components/ReleaseList.astro';
+import { PROJECTS, SITE } from '../config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../lib/posts';
+import { getReleases } from '../lib/releases';
+
+const posts = (await getPosts()).slice(0, SITE.homePostCount);
+const releases = (await getReleases()).slice(0, SITE.homeReleaseCount);
+---
+
+<BaseLayout>
+  <section class="intro" aria-labelledby="intro-title">
+    <p class="eyebrow">Hello</p>
+    {/* TODO(owner): replace the intro heading and paragraph with your own words. */}
+    <h1 id="intro-title">I build small, careful tools for working alongside AI agents.</h1>
+    <p class="lede">
+      This is where I write about building software in public and post release notes for the projects I maintain.
+      Everything here is open source unless it says otherwise.
+    </p>
+  </section>
+
+  <section aria-labelledby="writing">
+    <div class="section-head">
+      <h2 id="writing">Writing</h2>
+      <a href="/blog/">All posts →</a>
+    </div>
+    <PostList posts={posts} />
+  </section>
+
+  <section aria-labelledby="releases">
+    <div class="section-head">
+      <h2 id="releases">Releases</h2>
+      <a href="/releases/">All releases →</a>
+    </div>
+    <ReleaseList releases={releases} />
+  </section>
+
+  <section aria-labelledby="projects">
+    <div class="section-head">
+      <h2 id="projects">Projects</h2>
+      <a href="/projects/">Details →</a>
+    </div>
+    <ProjectCards projects={PROJECTS} variant="strip" />
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    max-width: 38rem;
+  }
+
+  .intro .eyebrow {
+    margin: 0 0 0.75rem;
+    color: var(--accent);
+  }
+
+  .intro h1 {
+    margin-bottom: 1rem;
+  }
+</style>

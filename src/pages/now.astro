@@ -1,0 +1,27 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// TODO(owner): update this date whenever you edit the page.
+const updated = new Date('2026-12-14');
+---
+
+<BaseLayout title="Now" description="What I am working on at the moment.">
+  <header class="page-header">
+    <h1>Now</h1>
+    <p class="meta">Updated <FormattedDate date={updated} /></p>
+  </header>
+
+  {/* TODO(owner): replace this list with what you are actually working on. */}
+  <div class="prose">
+    <p>What I am focused on at the moment:</p>
+    <ul>
+      <li>Building agent tooling in the open, one small release at a time.</li>
+      <li>Writing up what works and what does not when agents share a codebase.</li>
+      <li>Setting up this site.</li>
+    </ul>
+    <p class="meta">
+      This is a <a href="https://nownownow.com/about">now page</a>.
+    </p>
+  </div>
+</BaseLayout>

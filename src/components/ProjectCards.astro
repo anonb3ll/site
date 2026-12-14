@@ -1,0 +1,130 @@
+---
+import type { Project } from '../config';
+
+interface Props {
+  projects: Project[];
+  /** "strip": names only, one row (home). "cards": name, description, link. */
+  variant?: 'cards' | 'strip';
+}
+
+const { projects, variant = 'cards' } = Astro.props;
+const repoUrl = (p: Project) => `https://github.com/${p.repo}`;
+---
+
+{
+  variant === 'strip' ? (
+    <ul class="strip">
+      {projects.map((p) => (
+        <li>
+          <a href={repoUrl(p)} title={p.description}>
+            {p.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class="cards">
+      {projects.map((p) => (
+        <li class="card">
+          <h2>
+            <a href={repoUrl(p)}>{p.name}</a>
+          </h2>
+          <p>{p.description}</p>
+          <span class="repo">{p.repo}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .strip a {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+    background: var(--bg-raised);
+  }
+
+  .strip a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1.25rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+  }
+
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--accent);
+  }
+
+  .card h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.1rem;
+  }
+
+  .card h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  /* Whole card is clickable; the link stays the single focus target. */
+  .card h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+
+  .card h2 a:focus-visible {
+    outline: none;
+  }
+
+  .card h2 a:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .card p {
+    flex: 1;
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .repo {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+</style>
