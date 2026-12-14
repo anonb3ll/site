@@ -1,0 +1,28 @@
+{
+  "name": "anonb3ll-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal site of anonb3ll: blog and software release notes.",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}
