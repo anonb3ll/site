@@ -25,6 +25,8 @@ export const SITE = {
   // Canonical URLs, the sitemap, robots.txt and absolute links in the feed.
   url: 'https://anonb3ll.dev',
   locale: 'en',
+  /** Public repository for this site, linked in the footer and feed metadata. */
+  sourceUrl: 'https://github.com/anonb3ll/site',
   /** Number of posts listed on the home page. */
   homePostCount: 5,
   /** Number of releases listed on the home page. */

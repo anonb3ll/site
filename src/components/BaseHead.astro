@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE } from '../config';
+import { SITE, SOCIAL_LINKS } from '../config';
 
 export interface Props {
   title?: string;
@@ -33,8 +33,10 @@ const ogImage = new URL('og.png', Astro.site);
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
+<meta name="author" content={SITE.handle} />
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex" />}
+{SOCIAL_LINKS.filter((link) => link.href.startsWith('https://')).map((link) => <link rel="me" href={link.href} />)}
 
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)" />
@@ -64,6 +66,7 @@ const ogImage = new URL('og.png', Astro.site);
 <meta name="twitter:title" content={title ?? SITE.title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={`${SITE.title}: notes and release notes`} />
 
 <!-- Apply a saved theme before first paint to avoid a flash. -->
 <script is:inline>

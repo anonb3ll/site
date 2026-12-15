@@ -5,8 +5,10 @@ pubDate: 2026-12-14
 tags: ['meta', 'agents', 'building-in-public']
 ---
 
-This is the first post on a site I plan to use for two things: writing about
-how I build software, and announcing releases of the projects I maintain.
+This is the first post on my site, where I write about how I build software
+and announce releases of the projects I maintain. The site lives at
+[anonb3ll.dev](https://anonb3ll.dev); its source is public at
+[github.com/anonb3ll/site](https://github.com/anonb3ll/site).
 
 ## Building in public, with agents
 
@@ -33,6 +35,7 @@ precisely enough that a machine can follow it too.
   [releases page](/releases/).
 - Longer posts when something is worth explaining: what worked, what broke,
   and what I would do differently.
+- A [now page](/now/) for what I am focused on at the moment.
 
 ```sh
 # The whole site builds from a single command.

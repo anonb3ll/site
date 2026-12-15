@@ -3,7 +3,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // Update this date whenever the page changes.
-const updated = new Date('2026-12-14');
+const updated = new Date('2026-12-15');
 ---
 
 <BaseLayout title="Now" description="What I am working on at the moment.">
@@ -15,9 +15,13 @@ const updated = new Date('2026-12-14');
   <div class="prose">
     <p>What I am focused on at the moment:</p>
     <ul>
-      <li>Building agent tooling in the open, one small release at a time.</li>
-      <li>Writing up what works and what does not when agents share a codebase.</li>
-      <li>Setting up this site.</li>
+      <li>
+        Building <a href="https://github.com/anonb3ll/ua-rust">Unified Agent</a> in Rust: a secure harness for agent
+        teams with governed tools, shared memory, approvals and a tamper-evident audit ledger.
+      </li>
+      <li>Working through organization isolation and the hosted sign-up path so teams can run it themselves.</li>
+      <li>Writing up what holds up and what breaks when agents share a codebase.</li>
+      <li>Keeping this site current — writing posts and pulling release notes from GitHub.</li>
     </ul>
     <p class="meta">
       This is a <a href="https://nownownow.com/about">now page</a>.

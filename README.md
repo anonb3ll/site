@@ -29,6 +29,8 @@ pnpm preview      # serve dist/ locally
 | `src/lib/releases.ts` | Merges hand-written notes with GitHub releases. |
 | `src/styles/global.css` | All global styles, including the light and dark palettes. |
 | `src/pages/` | Routes: `/`, `/blog`, `/blog/<slug>`, `/tags`, `/tags/<tag>`, `/releases`, `/projects`, `/now`, `/about`, `/rss.xml`, `/robots.txt`, 404. |
+| `public/` | Static files copied as-is: `favicon.svg` and the 1200x630 social card `og.png`. |
+| `vercel.json` | Vercel settings: Astro framework and immutable caching for hashed `/_astro/*` assets. |
 
 ## Write a post
 
@@ -119,20 +121,28 @@ page also carries a 1200x630 social card, `public/og.png`.
 
 ## Deploy
 
-The site is static and deploys to **Firebase Hosting**: project
-`anonb3ll-site-92198`, hosting site `anonb3ll` (`.firebaserc`, `firebase.json`).
-The domain is `anonb3ll.dev`.
+The site is a static Astro build hosted on **Vercel** at
+[anonb3ll.dev](https://anonb3ll.dev). The domain is registered and managed in
+the same Vercel account, and the public repository `anonb3ll/site` is connected
+to the Vercel project.
 
-```sh
-firebase login            # once per machine
-pnpm deploy:firebase      # astro build, then firebase deploy --only hosting
-```
-
-- `firebase.json` serves `dist/` with `cleanUrls` and `trailingSlash`, which
-  match Astro's `/page/index.html` output, and caches `/_astro/*` as immutable.
-- Optionally export `GITHUB_TOKEN` before building to avoid the
-  unauthenticated GitHub rate limit.
-- New GitHub releases only appear after a rebuild. Redeploy after a release,
-  or schedule a rebuild, to keep `/releases` current.
-- Before the first public deploy, attach `anonb3ll.dev` to the `anonb3ll`
-  site in the Firebase console and add the DNS records it shows.
+- **Production:** pushing to `main` triggers a Vercel build (`pnpm build`,
+  output `dist/`, framework Astro) and deploys it to `anonb3ll.dev`. There is
+  no separate deploy script to run locally; `git push` is the deploy.
+- **Previews:** pull requests get a Vercel preview deployment with its own URL.
+- **CI:** GitHub Actions runs `pnpm install --frozen-lockfile`,
+  `pnpm astro check` and `pnpm build` on every push and pull request
+  (`.github/workflows/ci.yml`).
+- **Caching:** `vercel.json` marks hashed `/_astro/*` assets immutable for a
+  year; HTML stays revalidated so content changes appear immediately.
+- **GitHub releases:** `/releases` is fetched at build time, so a new GitHub
+  release appears after the next deployment. Redeploy from the Vercel dashboard
+  (or push a commit) after cutting a release.
+- **Rate limit:** optionally add `GITHUB_TOKEN` (any token that can read public
+  repos) to the Vercel project's environment variables to raise the GitHub API
+  limit; the build works without it.
+- **Domain:** `anonb3ll.dev` is attached to the project with Vercel's DNS and
+  certificate. Also add `www.anonb3ll.dev` under the project's Domains and set
+  it to redirect to the apex, otherwise `https://www.anonb3ll.dev` fails TLS.
+  Vercel's CLI (`vercel domains`) can also manage domains when logged in.
+- **Local check before pushing:** `pnpm check && pnpm build`.

@@ -16,8 +16,13 @@ const releases = (await getReleases()).slice(0, SITE.homeReleaseCount);
     <p class="eyebrow">Hello</p>
     <h1 id="intro-title">Notes from building tools that work alongside AI agents.</h1>
     <p class="lede">
-      A dev blog: what I am building, what broke along the way, and release notes for the projects I maintain.
+      A dev blog about what I am building, what broke along the way, and release notes for the projects I maintain.
       Everything here is open source unless it says otherwise.
+    </p>
+    <p class="status">
+      <span class="status-dot" aria-hidden="true"></span>
+      Currently building Unified Agent in Rust
+      <a href="/now/">More on my now page →</a>
     </p>
   </section>
 
@@ -58,5 +63,29 @@ const releases = (await getReleases()).slice(0, SITE.homeReleaseCount);
 
   .intro h1 {
     margin-bottom: 1rem;
+  }
+
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.55rem;
+    margin: 1.5rem 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    transform: translateY(-1px);
+  }
+
+  .status a {
+    white-space: nowrap;
   }
 </style>

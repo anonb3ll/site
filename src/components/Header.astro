@@ -30,7 +30,13 @@ const isCurrent = (href: string) => path === href || path.startsWith(href) || `$
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     border-bottom: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
   }
 
   .bar {
@@ -85,5 +91,23 @@ const isCurrent = (href: string) => path === href || path.startsWith(href) || `$
   nav a[aria-current='page'] {
     color: var(--text);
     box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  @media (max-width: 34rem) {
+    .bar {
+      padding-block: 0.8rem;
+    }
+
+    nav {
+      gap: 0.5rem;
+    }
+
+    ul {
+      gap: 0.1rem 0.85rem;
+    }
+
+    nav a {
+      font-size: 0.88rem;
+    }
   }
 </style>
