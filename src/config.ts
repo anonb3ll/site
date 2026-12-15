@@ -23,7 +23,7 @@ export const SITE = {
   handle: 'anonb3ll',
   description: 'Notes on building software in public, and release notes for the tools I make.',
   // Canonical URLs, the sitemap, robots.txt and absolute links in the feed.
-  url: 'https://anonb3ll.dev',
+  url: 'https://www.anonb3ll.dev',
   locale: 'en',
   /** Public repository for this site, linked in the footer and feed metadata. */
   sourceUrl: 'https://github.com/anonb3ll/site',
