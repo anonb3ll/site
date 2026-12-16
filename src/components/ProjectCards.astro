@@ -3,12 +3,13 @@ import type { Project } from '../config';
 
 interface Props {
   projects: Project[];
-  /** "strip": names only, one row (home). "cards": name, description, link. */
-  variant?: 'cards' | 'strip';
+  /** "strip": names only, one row. "stack": 2-column Active Stack grid. "cards": full cards (/projects). */
+  variant?: 'cards' | 'strip' | 'stack';
 }
 
 const { projects, variant = 'cards' } = Astro.props;
 const repoUrl = (p: Project) => `https://github.com/${p.repo}`;
+const cloneCmd = (p: Project) => `gh repo clone ${p.repo}`;
 ---
 
 {
@@ -23,19 +24,58 @@ const repoUrl = (p: Project) => `https://github.com/${p.repo}`;
       ))}
     </ul>
   ) : (
-    <ul class="cards">
+    <ul class:list={[variant === 'stack' ? 'stack-grid' : 'cards']}>
       {projects.map((p) => (
-        <li class="card">
-          <h2>
+        <li class:list={[variant === 'stack' ? 'stack-card card' : 'card']}>
+          <h3>
             <a href={repoUrl(p)}>{p.name}</a>
-          </h2>
+          </h3>
           <p>{p.description}</p>
-          <span class="repo">{p.repo}</span>
+          <div class="card-footer">
+            <button
+              type="button"
+              class="clone-pill"
+              data-clone={cloneCmd(p)}
+              aria-label={`Copy ${cloneCmd(p)}`}
+              title="Copy clone command"
+            >
+              <span class="clone-prompt" aria-hidden="true">$</span>
+              <code class="clone-cmd">{cloneCmd(p)}</code>
+              <span class="clone-status" aria-live="polite">Copy</span>
+            </button>
+          </div>
         </li>
       ))}
     </ul>
   )
 }
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.clone-pill[data-clone]').forEach((btn) => {
+    let timer: number | undefined;
+    btn.addEventListener('click', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const cmd = btn.dataset.clone;
+      if (!cmd) return;
+
+      const status = btn.querySelector<HTMLElement>('.clone-status');
+      try {
+        await navigator.clipboard.writeText(cmd);
+        btn.dataset.copied = 'true';
+        if (status) status.textContent = 'Copied';
+      } catch {
+        if (status) status.textContent = 'Failed';
+      }
+
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        delete btn.dataset.copied;
+        if (status) status.textContent = 'Copy';
+      }, 1800);
+    });
+  });
+</script>
 
 <style>
   ul {
@@ -70,7 +110,7 @@ const repoUrl = (p: Project) => `https://github.com/${p.repo}`;
 
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
     gap: 1rem;
   }
 
@@ -78,7 +118,7 @@ const repoUrl = (p: Project) => `https://github.com/${p.repo}`;
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 1.25rem 1.25rem 1rem;
+    padding: 1.15rem 1.2rem 1rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     background: var(--bg-raised);
@@ -89,72 +129,130 @@ const repoUrl = (p: Project) => `https://github.com/${p.repo}`;
     border-color: var(--accent);
   }
 
-  .card h2 {
+  .card h3 {
     margin: 0 0 0.4rem;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
   }
 
-  .card h2 a {
+  .card h3 a {
     color: var(--text);
     text-decoration: none;
   }
 
-  .card h2 a::before {
+  .card h3 a::before {
     content: '↗';
     position: absolute;
-    top: 1.1rem;
-    right: 1.15rem;
+    top: 1.05rem;
+    right: 1.1rem;
     font-family: var(--font-mono);
     font-size: 0.85rem;
     color: var(--muted);
     opacity: 0;
   }
 
-  .card:hover h2 a::before,
-  .card:focus-within h2 a::before {
+  .card:hover h3 a::before,
+  .card:focus-within h3 a::before {
     opacity: 1;
     color: var(--accent);
   }
 
   /* Whole card is clickable; the link stays the single focus target. */
-  .card h2 a::after {
+  .card h3 a::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: var(--radius);
   }
 
-  .card h2 a:focus-visible {
+  .card h3 a:focus-visible {
     outline: none;
   }
 
-  .card h2 a:focus-visible::after {
+  .card h3 a:focus-visible::after {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
   }
 
   .card p {
     flex: 1;
-    margin: 0 0 1rem;
-    font-size: 0.95rem;
+    margin: 0 0 0.9rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
     color: var(--muted);
   }
 
-  .repo {
+  .card-footer {
     margin-top: auto;
     padding-top: 0.65rem;
     border-top: 1px dashed var(--rule);
+    display: flex;
+    align-items: center;
+  }
+
+  .clone-pill {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    padding: 0.25rem 0.55rem;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
+    line-height: 1.3;
     color: var(--muted);
+    cursor: pointer;
+  }
+
+  .clone-pill:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .clone-pill[data-copied='true'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .clone-prompt {
+    color: var(--accent);
+    user-select: none;
+  }
+
+  .clone-cmd {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .clone-status {
+    padding-left: 0.35rem;
+    border-left: 1px solid var(--rule);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    flex-shrink: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .strip a,
-    .card {
+    .card,
+    .clone-pill {
       transition:
         border-color 160ms ease,
         background-color 160ms ease,
+        color 160ms ease,
         transform 160ms ease,
         box-shadow 160ms ease;
     }

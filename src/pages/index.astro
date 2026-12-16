@@ -9,6 +9,45 @@ import { getReleases } from '../lib/releases';
 
 const posts = (await getPosts()).slice(0, SITE.homePostCount);
 const releases = (await getReleases()).slice(0, SITE.homeReleaseCount);
+
+const stackStages = [
+  {
+    id: 'capture',
+    step: '01 · Capture',
+    title: 'Local Memory',
+    reposLabel: 'exocortex · omaCortex',
+    role: 'Ambient, consent-gated context',
+    description:
+      'Browser dwell capture (exocortex) and Omarchy desktop memory (omaCortex) index what you read, touch, and work on locally—never leaving your machine.',
+    links: [
+      { label: 'anonb3ll/exocortex', href: 'https://github.com/anonb3ll/exocortex' },
+      { label: 'anonb3ll/omaCortex', href: 'https://github.com/anonb3ll/omaCortex' },
+    ],
+  },
+  {
+    id: 'recall',
+    step: '02 · Provenance',
+    title: 'Citation & Recall',
+    reposLabel: 'citetrail',
+    role: 'Verifiable MCP retrieval',
+    description:
+      'citetrail bridges captured browser and local context to AI agents over MCP with provenance trails so every recalled fact points back to its source.',
+    links: [{ label: 'anonb3ll/citetrail', href: 'https://github.com/anonb3ll/citetrail' }],
+  },
+  {
+    id: 'govern',
+    step: '03 · Execution',
+    title: 'Governed Agents',
+    reposLabel: 'ua-rust · runroom',
+    role: 'Scoped tools, approvals & ledger',
+    description:
+      'ua-rust and runroom enforce bounded tool scopes, human review gates, and a tamper-evident audit ledger when agents act on shared codebases.',
+    links: [
+      { label: 'anonb3ll/ua-rust', href: 'https://github.com/anonb3ll/ua-rust' },
+      { label: 'anonb3ll/runroom', href: 'https://github.com/anonb3ll/runroom' },
+    ],
+  },
+] as const;
 ---
 
 <BaseLayout>
@@ -24,6 +63,57 @@ const releases = (await getReleases()).slice(0, SITE.homeReleaseCount);
       Currently building Unified Agent in Rust
       <a href="/now/">More on my now page →</a>
     </p>
+  </section>
+
+  <section aria-labelledby="local-first-stack">
+    <div class="section-head">
+      <h2 id="local-first-stack">Local-First Stack</h2>
+      <a href="/projects/">Architecture →</a>
+    </div>
+    <div class="stack-diagram" data-stack-diagram>
+      <div class="stack-flow" role="group" aria-label="Local-first agent stack layers">
+        {
+          stackStages.map((stage, idx) => (
+            <>
+              <button
+                type="button"
+                class:list={['stack-node', idx === 0 && 'is-active']}
+                data-stage-btn={stage.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                <span class="stack-node-step">{stage.step}</span>
+                <span class="stack-node-title">{stage.title}</span>
+                <span class="stack-node-repos">{stage.reposLabel}</span>
+              </button>
+              {idx < stackStages.length - 1 && (
+                <span class="stack-arrow" aria-hidden="true">
+                  →
+                </span>
+              )}
+            </>
+          ))
+        }
+      </div>
+
+      {
+        stackStages.map((stage, idx) => (
+          <div class="stack-detail" data-stage-panel={stage.id} hidden={idx !== 0}>
+            <div class="stack-detail-head">
+              <h3 class="stack-detail-title">{stage.title}</h3>
+              <span class="stack-detail-role">{stage.role}</span>
+            </div>
+            <p class="stack-detail-desc">{stage.description}</p>
+            <div class="stack-detail-links">
+              {stage.links.map((link) => (
+                <a class="stack-detail-link" href={link.href}>
+                  {link.label} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
   </section>
 
   <section aria-labelledby="writing">
@@ -42,14 +132,38 @@ const releases = (await getReleases()).slice(0, SITE.homeReleaseCount);
     <ReleaseList releases={releases} />
   </section>
 
-  <section aria-labelledby="projects">
+  <section aria-labelledby="active-stack">
     <div class="section-head">
-      <h2 id="projects">Projects</h2>
-      <a href="/projects/">Details →</a>
+      <h2 id="active-stack">Active Stack</h2>
+      <a href="/projects/">All projects →</a>
     </div>
-    <ProjectCards projects={PROJECTS} variant="strip" />
+    <ProjectCards projects={PROJECTS} variant="stack" />
   </section>
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-stack-diagram]').forEach((diagram) => {
+    const buttons = diagram.querySelectorAll<HTMLButtonElement>('[data-stage-btn]');
+    const panels = diagram.querySelectorAll<HTMLElement>('[data-stage-panel]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.stageBtn;
+        if (!target) return;
+
+        buttons.forEach((b) => {
+          const active = b.dataset.stageBtn === target;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.classList.toggle('is-active', active);
+        });
+
+        panels.forEach((panel) => {
+          panel.hidden = panel.dataset.stagePanel !== target;
+        });
+      });
+    });
+  });
+</script>
 
 <style>
   .intro {

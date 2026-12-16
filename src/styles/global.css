@@ -6,18 +6,16 @@
  */
 
 :root {
-  --font-body: Charter, 'Bitstream Charter', 'Sitka Text', 'Iowan Old Style', Cambria, Georgia, serif;
-  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  --font-body: 'Newsreader', Charter, 'Bitstream Charter', 'Sitka Text', 'Iowan Old Style', Cambria, Georgia, serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 
   --measure: 40rem;
   --page: 48rem;
   --gutter: clamp(1.25rem, 4vw, 2rem);
   --radius: 6px;
 
-  /* Light palette. WCAG contrast on --bg: text 16:1, muted 6.4:1, accent 5.5:1;
-     every text color stays above 4.5:1 on --bg-raised and --accent-soft too.
-     The dark palette below is 15:1, 7.1:1 and 8.6:1. */
+  /* Light palette: warm paper (#FAF8F4) & terracotta (#B23F0E). */
   --bg: #faf8f4;
   --bg-raised: #f2efe8;
   --text: #1c1b19;
@@ -39,11 +37,11 @@
     --text: #ece8e1;
     --muted: #a59f95;
     --rule: #2e2d2a;
-    --accent: #f39a5d;
+    --accent: #e06c3e;
     --accent-soft: #3a2518;
     --code-bg: #1b1b1a;
     --focus: #7fb0ff;
-    --glow: rgba(243, 154, 93, 0.09);
+    --glow: rgba(224, 108, 62, 0.09);
     color-scheme: dark;
   }
 }
@@ -54,11 +52,11 @@
   --text: #ece8e1;
   --muted: #a59f95;
   --rule: #2e2d2a;
-  --accent: #f39a5d;
+  --accent: #e06c3e;
   --accent-soft: #3a2518;
   --code-bg: #1b1b1a;
   --focus: #7fb0ff;
-  --glow: rgba(243, 154, 93, 0.09);
+  --glow: rgba(224, 108, 62, 0.09);
   color-scheme: dark;
 }
 
@@ -71,12 +69,16 @@
 }
 
 html {
+  height: 100%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg);
   background-image: radial-gradient(ellipse 80% 42rem at 50% -18rem, var(--glow), transparent 70%);
   background-repeat: no-repeat;
@@ -89,11 +91,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
 img,
 svg,
 video {
   max-width: 100%;
   height: auto;
+}
+
+/* ---------- Anchor targets ---------- */
+
+[id] {
+  scroll-margin-top: 5.5rem;
 }
 
 /* ---------- Typography ---------- */
@@ -183,11 +196,16 @@ pre {
   font-size: 0.86em;
 }
 
+/* Themed inline code pills */
 :not(pre) > code {
   background: var(--code-bg);
+  color: var(--accent);
   border: 1px solid var(--rule);
-  border-radius: 4px;
-  padding: 0.08em 0.35em;
+  border-radius: 5px;
+  padding: 0.1em 0.42em;
+  font-size: 0.84em;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 pre {
@@ -378,11 +396,190 @@ a.tag:hover {
   gap: 0.4rem;
 }
 
+/* ---------- 2-column Active Stack grid ---------- */
+
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.stack-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.2rem 1rem;
+  background: var(--bg-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.stack-card:hover,
+.stack-card:focus-within {
+  border-color: var(--accent);
+}
+
+@media (max-width: 38rem) {
+  .stack-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Local-First Stack diagram ---------- */
+
+.stack-diagram {
+  background: var(--bg-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.stack-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.65rem;
+}
+
+.stack-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.85rem 0.95rem;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stack-node:hover {
+  border-color: var(--accent);
+}
+
+.stack-node[aria-pressed='true'],
+.stack-node.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.stack-node-step {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.stack-node-title {
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.stack-node-repos {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.stack-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--muted);
+  user-select: none;
+}
+
+.stack-detail {
+  margin-top: 1rem;
+  padding-top: 0.95rem;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.stack-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.stack-detail-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.stack-detail-role {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.stack-detail-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.stack-detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.stack-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 0.25rem 0.55rem;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.stack-detail-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 40rem) {
+  .stack-flow {
+    grid-template-columns: 1fr;
+  }
+
+  .stack-arrow {
+    transform: rotate(90deg);
+    padding-block: 0.1rem;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   a,
-  .tag {
+  .tag,
+  .stack-card,
+  .stack-node {
     transition:
       color 120ms ease,
+      background-color 120ms ease,
       border-color 120ms ease,
       text-decoration-thickness 120ms ease;
   }
