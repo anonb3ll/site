@@ -15,7 +15,10 @@
   --gutter: clamp(1.25rem, 4vw, 2rem);
   --radius: 6px;
 
-  /* Light palette: warm paper (#FAF8F4) & terracotta (#B23F0E). */
+  /* Light palette: warm paper (#FAF8F4) & terracotta (#B23F0E). WCAG contrast
+     on --bg: text 16:1, muted 6.4:1, accent 5.5:1; every text color stays
+     above 4.5:1 on --bg-raised and --accent-soft too. The dark palette below
+     is 15:1, 7.1:1 and 6.7:1 (accent 5.1:1 on its --accent-soft). */
   --bg: #faf8f4;
   --bg-raised: #f2efe8;
   --text: #1c1b19;
@@ -37,11 +40,11 @@
     --text: #ece8e1;
     --muted: #a59f95;
     --rule: #2e2d2a;
-    --accent: #e06c3e;
+    --accent: #ea7c4c;
     --accent-soft: #3a2518;
     --code-bg: #1b1b1a;
     --focus: #7fb0ff;
-    --glow: rgba(224, 108, 62, 0.09);
+    --glow: rgba(234, 124, 76, 0.09);
     color-scheme: dark;
   }
 }
@@ -52,11 +55,11 @@
   --text: #ece8e1;
   --muted: #a59f95;
   --rule: #2e2d2a;
-  --accent: #e06c3e;
+  --accent: #ea7c4c;
   --accent-soft: #3a2518;
   --code-bg: #1b1b1a;
   --focus: #7fb0ff;
-  --glow: rgba(224, 108, 62, 0.09);
+  --glow: rgba(234, 124, 76, 0.09);
   color-scheme: dark;
 }
 
