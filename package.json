@@ -13,6 +13,7 @@
     "check": "astro check",
     "build": "astro build",
     "preview": "astro preview",
+    "deploy:firebase": "firebase deploy --only hosting",
     "astro": "astro"
   },
   "dependencies": {
