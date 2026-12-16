@@ -30,7 +30,8 @@ pnpm preview      # serve dist/ locally
 | `src/styles/global.css` | All global styles, including the light and dark palettes. |
 | `src/pages/` | Routes: `/`, `/blog`, `/blog/<slug>`, `/tags`, `/tags/<tag>`, `/releases`, `/projects`, `/now`, `/about`, `/rss.xml`, `/robots.txt`, 404. |
 | `public/` | Static files copied as-is: `favicon.svg` and the 1200x630 social card `og.png`. |
-| `vercel.json` | Vercel settings: Astro framework and immutable caching for hashed `/_astro/*` assets. |
+| `firebase.json` | Firebase Hosting settings: `dist/` output, clean URLs, and immutable caching for hashed `/_astro/*` assets. |
+| `.firebaserc` | Default Firebase project (`anonb3ll-site-92198`). |
 
 ## Write a post
 
@@ -121,28 +122,26 @@ page also carries a 1200x630 social card, `public/og.png`.
 
 ## Deploy
 
-The site is a static Astro build hosted on **Vercel** at
-[anonb3ll.dev](https://anonb3ll.dev). The domain is registered and managed in
-the same Vercel account, and the public repository `anonb3ll/site` is connected
-to the Vercel project.
+The site is a static Astro build hosted on **Firebase Hosting** (`anonb3ll-site-92198`,
+site `anonb3ll`) at [anonb3ll.dev](https://anonb3ll.dev), with
+`www.anonb3ll.dev` permanently redirecting (301) to the apex domain.
 
-- **Production:** pushing to `main` triggers a Vercel build (`pnpm build`,
-  output `dist/`, framework Astro) and deploys it to `anonb3ll.dev`. There is
-  no separate deploy script to run locally; `git push` is the deploy.
-- **Previews:** pull requests get a Vercel preview deployment with its own URL.
+- **Production:** pushing to `main` triggers `.github/workflows/deploy-firebase.yml`,
+  which authenticates to Google Cloud via keyless Workload Identity Federation
+  (OIDC — no static keys stored in GitHub), builds `dist/`, and runs
+  `firebase deploy --only hosting`.
+- **Previews:** same-repo pull requests automatically deploy to a 7-day Firebase
+  Hosting preview channel (`pr-<number>`). External forks are blocked from WIF.
+- **Manual deploy:** `pnpm build && pnpm deploy:firebase` (requires `firebase login`).
 - **CI:** GitHub Actions runs `pnpm install --frozen-lockfile`,
   `pnpm astro check` and `pnpm build` on every push and pull request
   (`.github/workflows/ci.yml`).
-- **Caching:** `vercel.json` marks hashed `/_astro/*` assets immutable for a
+- **Caching:** `firebase.json` marks hashed `/_astro/*` assets immutable for a
   year; HTML stays revalidated so content changes appear immediately.
 - **GitHub releases:** `/releases` is fetched at build time, so a new GitHub
-  release appears after the next deployment. Redeploy from the Vercel dashboard
-  (or push a commit) after cutting a release.
-- **Rate limit:** optionally add `GITHUB_TOKEN` (any token that can read public
-  repos) to the Vercel project's environment variables to raise the GitHub API
-  limit; the build works without it.
-- **Domain:** `anonb3ll.dev` is attached to the project with Vercel's DNS and
-  certificate. Also add `www.anonb3ll.dev` under the project's Domains and set
-  it to redirect to the apex, otherwise `https://www.anonb3ll.dev` fails TLS.
-  Vercel's CLI (`vercel domains`) can also manage domains when logged in.
+  release appears after the next deployment. Re-run `Deploy to Firebase Hosting`
+  via GitHub Actions (`workflow_dispatch`) or push a commit after cutting a release.
+- **Domain & DNS:** `anonb3ll.dev` is registered and DNS-hosted at Vercel,
+  pointing `@` (`A` → `199.36.158.100`) and `www` (`CNAME` → `anonb3ll.web.app`)
+  to Firebase Hosting with automatic Google-managed HTTPS certificates.
 - **Local check before pushing:** `pnpm check && pnpm build`.
