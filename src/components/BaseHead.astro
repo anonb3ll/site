@@ -1,4 +1,8 @@
 ---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
 import '../styles/global.css';
 import { SITE, SOCIAL_LINKS } from '../config';
 
@@ -37,13 +41,6 @@ const ogImage = new URL('og.png', Astro.site);
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex" />}
 {SOCIAL_LINKS.filter((link) => link.href.startsWith('https://')).map((link) => <link rel="me" href={link.href} />)}
-
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"
-/>
 
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)" />
