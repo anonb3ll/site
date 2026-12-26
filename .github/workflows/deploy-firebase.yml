@@ -10,11 +10,13 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
+# A newer push to the same pull request cancels its preview deploy. Live
+# deploys from main are never cancelled: they queue in one group, so they
+# finish in order and the newest commit is the one left live.
 concurrency:
-  group: firebase-hosting-${{ github.ref }}
-  cancel-in-progress: true
+  group: firebase-hosting-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy:
@@ -24,15 +26,19 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      # Workload Identity Federation token for google-github-actions/auth.
+      id-token: write
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -42,19 +48,19 @@ jobs:
       - run: pnpm build
 
       - name: Authenticate to Google Cloud (WIF)
-        uses: google-github-actions/auth@v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOYER_SA }}
 
       - name: Deploy live site (main)
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        run: npx --yes firebase-tools deploy --only hosting --non-interactive
+        run: npx --yes firebase-tools@16.0.1 deploy --only hosting --non-interactive
 
       - name: Deploy PR preview channel
         if: github.event_name == 'pull_request'
         run: >-
-          npx --yes firebase-tools hosting:channel:deploy
+          npx --yes firebase-tools@16.0.1 hosting:channel:deploy
           "pr-${{ github.event.pull_request.number }}"
           --expires 7d
           --non-interactive
