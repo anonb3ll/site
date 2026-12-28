@@ -59,12 +59,16 @@ const cloneCmd = (p: Project) => `gh repo clone ${p.repo}`;
       const cmd = btn.dataset.clone;
       if (!cmd) return;
 
+      const repo = cmd.replace('gh repo clone ', '');
       const status = btn.querySelector<HTMLElement>('.clone-status');
       try {
         await navigator.clipboard.writeText(cmd);
         btn.dataset.copied = 'true';
         if (status) status.textContent = 'Copied';
+        (window as any).posthog?.capture('clone_command_copied', { repo });
+        (window as any).posthog?.logger?.info('clone_command_copied', { repo });
       } catch {
+        (window as any).posthog?.logger?.warn('clone_command_copy_failed', { repo });
         if (status) status.textContent = 'Failed';
       }
 

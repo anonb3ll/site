@@ -151,6 +151,8 @@ const stackStages = [
         const target = btn.dataset.stageBtn;
         if (!target) return;
 
+        (window as any).posthog?.capture('stack_stage_selected', { stage: target });
+
         buttons.forEach((b) => {
           const active = b.dataset.stageBtn === target;
           b.setAttribute('aria-pressed', active ? 'true' : 'false');

@@ -25,6 +25,17 @@ const year = new Date().getUTCFullYear();
   </div>
 </footer>
 
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('.site-footer a').forEach((link) => {
+    link.addEventListener('click', () => {
+      (window as any).posthog?.capture('footer_link_clicked', {
+        label: link.textContent?.trim(),
+        href: link.href,
+      });
+    });
+  });
+</script>
+
 <style>
   .site-footer {
     margin-top: 6rem;

@@ -50,6 +50,7 @@
         /* storage unavailable: the choice lasts for this page view */
       }
       sync(button);
+      (window as any).posthog?.capture('theme_toggled', { theme: next });
     });
     media.addEventListener('change', () => sync(button));
   }
