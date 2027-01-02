@@ -30,3 +30,9 @@ pnpm-debug.log*
 .vercel
 .firebase/
 .env*
+
+# Obsidian vault plugins & agent scratch in src/content
+src/content/.claude/
+src/content/.copilot/
+src/content/.smart-env/
+src/content/copilot/
